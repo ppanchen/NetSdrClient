@@ -50,7 +50,7 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
-      # 1) BEGIN: SonarScanner for .NET
+      # 1) BEGIN: SonarScanner for .NET test
       - name: SonarScanner Begin
         run: |
           dotnet tool install --global dotnet-sonarscanner
