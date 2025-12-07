@@ -7,7 +7,7 @@
 # GitHub Code Scanning alerts with the vulnerabilities found.
 # Free for open source project.
 
-# 1. Login to SonarCloud.io using your GitHub account
+# 1. Login to SonarCloud.io using your GitHub accoun
 
 # 2. Import your project on SonarCloud
 #     * Add your GitHub organization first, then add your repository as a new project.
@@ -56,9 +56,9 @@ jobs:
           dotnet tool install --global dotnet-sonarscanner
           echo "$env:USERPROFILE\.dotnet\tools" >> $env:GITHUB_PATH
           dotnet sonarscanner begin `
-          /k:"ppanchen_NetSdrClient" `
-          /o:"ppanchen" `
-          /d:sonar.token="${{ secrets.SONAR_TOKEN }}" `
+          /d:sonar.projectKey="<9244264-prog_NetSdrClient>" `
+          /d:sonar.organization="<9244264-prog>" `
+          /d:sonar.token="${{ROKKK}}" `
           /d:sonar.cs.opencover.reportsPaths="**/coverage.xml" `
           /d:sonar.cpd.cs.minimumTokens=40 `
           /d:sonar.cpd.cs.minimumLines=5 `
@@ -79,5 +79,5 @@ jobs:
       #  shell: pwsh
       # 3) END: SonarScanner
       - name: SonarScanner End
-        run: dotnet sonarscanner end /d:sonar.token="${{ secrets.SONAR_TOKEN }}"
+        run: dotnet sonarscanner end /d:sonar.token="${{ROKKK}}"
         shell: pwsh
