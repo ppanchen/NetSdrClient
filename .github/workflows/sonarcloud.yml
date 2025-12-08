@@ -1,19 +1,15 @@
-name: SonarCloud analysis
+name: SonarCloud Analysis
 
 on:
   push:
-    branches: [ "master" ]
+    branches:
+      - master
   pull_request:
-    branches: [ "master" ]
-  workflow_dispatch:
-
-permissions:
-  contents: read
-  pull-requests: read
+    branches:
+      - master
 
 jobs:
-  sonar:
-    name: SonarCloud Analysis
+  build:
     runs-on: windows-latest
 
     steps:
@@ -21,33 +17,25 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-dotnet@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
 
-      - name: Install SonarScanner
-        run: |
-          dotnet tool install --global dotnet-sonarscanner
-          echo "$env:USERPROFILE\.dotnet\tools" >> $env:GITHUB_PATH
-        shell: pwsh
-
-      - name: SonarScanner Begin
-        run: |
-          dotnet sonarscanner begin `
-            /k:"olekca160406_NetSdrClient" `
-            /o:"olekca160406" `
-            /d:sonar.token="${{ secrets.SONAR_TOKEN }}" `
-            /d:sonar.cs.opencover.reportsPaths="**/coverage.xml" `
-            /d:sonar.exclusions="**/bin/**,**/obj/**" `
-      
-        shell: pwsh
-
-      - name: Restore
-        run: dotnet restore NetSdrClient.sln
+      - name: Restore dependencies
+        run: dotnet restore
 
       - name: Build
-        run: dotnet build NetSdrClient.sln -c Release --no-restore
+        run: dotnet build --no-restore
 
-      - name: SonarScanner End
-        run: dotnet sonarscanner end /d:sonar.token="${{ secrets.SONAR_TOKEN }}"
-        shell: pwsh
+      - name: Test
+        run: dotnet test --no-build --verbosity normal
+
+      - name: SonarCloud Scan
+        uses: SonarSource/sonarcloud-github-action@v2
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.projectKey=olekca160406_NetSdrClient
+            -Dsonar.organization=olekca160406
