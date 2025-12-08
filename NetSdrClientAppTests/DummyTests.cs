@@ -3,7 +3,7 @@ using Xunit;
 public class DummyTests
 {
     [Fact]
-    public void AlwaysPass()
+    public void AlwaysPass() 
     {
         Assert.True(true);
     }
