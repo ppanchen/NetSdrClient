@@ -65,5 +65,69 @@ namespace NetSdrClientAppTests
         }
 
         //TODO: add more NetSdrMessageHelper tests
+            [Test]
+    public void GetSamples_ParsesSignedIntegers()
+    {
+        byte[] body = { 0x01, 0x00, 0xFF, 0xFF }; 
+
+        var result = NetSdrMessageHelper.GetSamples(16, body).ToArray();
+
+        Assert.That(result.Length, Is.EqualTo(2));
+        Assert.That(result[0], Is.EqualTo(1));
+        Assert.That(result[1], Is.EqualTo(-1));
     }
+}
+
+    }
+
+    [Test]
+    public void TranslateMessage_DataItem_WorksCorrectly()
+    {
+        var raw = NetSdrMessageHelper.GetDataItemMessage(
+            NetSdrMessageHelper.MsgTypes.DataItem1,
+            new byte[] { 0x10, 0x20 });
+
+        bool ok = NetSdrMessageHelper.TranslateMessage(
+            raw, out var type, out var code, out var seq, out var body);
+
+        Assert.IsTrue(ok);
+        Assert.That(type, Is.EqualTo(NetSdrMessageHelper.MsgTypes.DataItem1));
+        Assert.That(code, Is.EqualTo(NetSdrMessageHelper.ControlItemCodes.None));
+        Assert.That(seq, Is.GreaterThanOrEqualTo(0)); 
+        Assert.That(body.Length, Is.EqualTo(2));
+    }
+    [Test]
+    public void TranslateMessage_ControlItem_WorksCorrectly()
+    {
+        var raw = NetSdrMessageHelper.GetControlItemMessage(
+            NetSdrMessageHelper.MsgTypes.SetControlItem,
+            NetSdrMessageHelper.ControlItemCodes.RFFilter,
+            new byte[] { 0xAA });
+
+        bool ok = NetSdrMessageHelper.TranslateMessage(
+            raw, out var type, out var code, out var seq, out var body);
+
+        Assert.IsTrue(ok);
+        Assert.That(type, Is.EqualTo(NetSdrMessageHelper.MsgTypes.SetControlItem));
+        Assert.That(code, Is.EqualTo(NetSdrMessageHelper.ControlItemCodes.RFFilter));
+        Assert.That(body[0], Is.EqualTo(0xAA));
+    }
+using NetSdrClientApp.Messages;
+
+namespace NetSdrClientAppTests;
+
+public class NetSdrMessageHelperTests
+{
+    [Test]
+    public void GetControlItemMessage_CreatesValidMessage()
+    {
+        var msg = NetSdrMessageHelper.GetControlItemMessage(
+            NetSdrMessageHelper.MsgTypes.SetControlItem,
+            NetSdrMessageHelper.ControlItemCodes.ReceiverFrequency,
+            new byte[] { 0x01, 0x02 });
+
+        Assert.That(msg.Length, Is.GreaterThan(4));
+        Assert.That(msg[2], Is.EqualTo(0x20)); 
+    }
+
 }
