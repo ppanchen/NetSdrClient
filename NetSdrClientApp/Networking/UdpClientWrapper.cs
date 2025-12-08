@@ -62,7 +62,6 @@ namespace NetSdrClientApp.Networking
             StopListening();
         }
 
-
         public override bool Equals(object? obj)
         {
             if (obj is not UdpClientWrapper other) return false;
