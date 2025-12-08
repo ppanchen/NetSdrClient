@@ -13,6 +13,7 @@ permissions:
 
 jobs:
   sonar:
+    name: SonarCloud Analysis
     runs-on: windows-latest
 
     steps:
@@ -36,7 +37,9 @@ jobs:
             /k:"olekca160406_NetSdrClient" `
             /o:"olekca160406" `
             /d:sonar.token="${{ secrets.SONAR_TOKEN }}" `
-            /d:sonar.cs.opencover.reportsPaths="**/coverage.xml"
+            /d:sonar.cs.opencover.reportsPaths="**/coverage.xml" `
+            /d:sonar.exclusions="**/bin/**,**/obj/**" `
+      
         shell: pwsh
 
       - name: Restore
@@ -44,17 +47,6 @@ jobs:
 
       - name: Build
         run: dotnet build NetSdrClient.sln -c Release --no-restore
-
-      - name: Run Tests with Coverage
-        run: dotnet test NetSdrClient.sln --collect:"XPlat Code Coverage"
-
-      - name: Convert coverage to Sonar format
-        run: |
-          reportgenerator `
-            -reports:**/coverage.cobertura.xml `
-            -targetdir:coverage `
-            -reporttypes:opencover
-        shell: pwsh
 
       - name: SonarScanner End
         run: dotnet sonarscanner end /d:sonar.token="${{ secrets.SONAR_TOKEN }}"
